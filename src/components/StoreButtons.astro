@@ -1,0 +1,22 @@
+---
+import Icon from './Icon.astro';
+import type { Lang } from '../i18n';
+
+interface Props { lang: Lang; links: { appStore?: string; googlePlay?: string; web?: string }; light?: boolean }
+const { lang, links, light = false } = Astro.props;
+const label = lang === 'fr'
+  ? { appStore: ['Télécharger dans', 'l’App Store'], googlePlay: ['Disponible sur', 'Google Play'], web: ['Ouvrir', 'l’application web'] }
+  : { appStore: ['Download on the', 'App Store'], googlePlay: ['Get it on', 'Google Play'], web: ['Open the', 'web app'] };
+const icon = { appStore: 'apple', googlePlay: 'play', web: 'web' } as const;
+const items = (['appStore', 'googlePlay', 'web'] as const).filter((k) => links[k]);
+---
+{items.length > 0 && (
+  <p class:list={['store-buttons', { light }]}>
+    {items.map((k) => (
+      <a class="store" href={links[k]} rel="noopener">
+        <Icon name={icon[k]} size={26} />
+        <span><small>{label[k][0]}</small>{label[k][1]}</span>
+      </a>
+    ))}
+  </p>
+)}

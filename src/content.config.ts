@@ -29,6 +29,18 @@ const apps = defineCollection({
       })
       .default({}),
     privacyUpdated: z.coerce.date(),
+    // Page vitrine enrichie (optionnel). Sans ces champs, la page reste minimale.
+    seoTitle: l10n.optional(),
+    seoDescription: l10n.optional(),
+    free: z.boolean().default(false),
+    category: z.string().default('UtilitiesApplication'),
+    ogImage: z.string().optional(),
+    headline: l10n.optional(),
+    screenshots: z.array(z.object({ src: z.string(), alt: l10n })).default([]),
+    steps: z.array(z.object({ title: l10n, text: l10n })).default([]),
+    features: z.array(z.object({ icon: z.string(), title: l10n, text: l10n })).default([]),
+    audience: l10nList.optional(),
+    faq: z.array(z.object({ q: l10n, a: l10n })).default([]),
   }),
 });
 

@@ -3,11 +3,19 @@ import '../styles/global.css';
 import { site } from '../site.config';
 import { ui, href, type Lang } from '../i18n';
 
-interface Props { lang: Lang; title?: string; description?: string; altPath: string }
-const { lang, title, description, altPath } = Astro.props;
+interface Props {
+  lang: Lang; title?: string; description?: string; altPath: string;
+  // Titre complet (remplace « title · marque »), image de partage, données structurées.
+  fullTitle?: string; image?: string; jsonLd?: object[];
+}
+const { lang, title, description, altPath, fullTitle, image, jsonLd = [] } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
-const pageTitle = title ? `${title} · ${site.brand}` : `${site.brand} · ${lang === 'fr' ? site.brandFr : 'The Nordic App Galaxy'}`;
+const pageTitle = fullTitle ?? (title ? `${title} · ${site.brand}` : `${site.brand} · ${lang === 'fr' ? site.brandFr : 'The Nordic App Galaxy'}`);
+const desc = description ?? t.tagline;
+const abs = (l: Lang) => new URL(href(l, altPath), Astro.site).href;
+const ogImage = image ? new URL(image, Astro.site).href : undefined;
+const locale = (l: Lang) => (l === 'fr' ? 'fr_CA' : 'en_CA');
 ---
 <!doctype html>
 <html lang={lang === 'fr' ? 'fr-CA' : 'en-CA'}>
@@ -15,9 +23,25 @@ const pageTitle = title ? `${title} · ${site.brand}` : `${site.brand} · ${lang
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
-    <meta name="description" content={description ?? t.tagline} />
+    <meta name="description" content={desc} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" hreflang={other === 'fr' ? 'fr-CA' : 'en-CA'} href={new URL(href(other, altPath), Astro.site)} />
+    <link rel="canonical" href={abs(lang)} />
+    <link rel="alternate" hreflang="fr-CA" href={abs('fr')} />
+    <link rel="alternate" hreflang="en-CA" href={abs('en')} />
+    <link rel="alternate" hreflang="x-default" href={abs('fr')} />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.brand} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={abs(lang)} />
+    <meta property="og:locale" content={locale(lang)} />
+    <meta property="og:locale:alternate" content={locale(other)} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
   </head>
   <body>
     <header class="topbar">
