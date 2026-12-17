@@ -3,7 +3,7 @@ name: VolleyEvent
 order: 1
 color: "#f59e0b"
 monogram: VE
-status: beta
+status: live
 platforms: [ios, android, web]
 maker: Lionel Ripoll
 tagline:
