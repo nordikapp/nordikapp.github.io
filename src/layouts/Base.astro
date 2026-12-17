@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { site } from '../site.config';
-import { ui, href, type Lang } from '../i18n';
+import { ui, href, absUrl, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang; title?: string; description?: string; altPath: string;
@@ -13,7 +13,7 @@ const t = ui[lang];
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
 const pageTitle = fullTitle ?? (title ? `${title} · ${site.brand}` : `${site.brand} · ${lang === 'fr' ? site.brandFr : 'The Nordic App Galaxy'}`);
 const desc = description ?? t.tagline;
-const abs = (l: Lang) => new URL(href(l, altPath), Astro.site).href;
+const abs = (l: Lang) => absUrl(l, altPath, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
 const locale = (l: Lang) => (l === 'fr' ? 'fr_CA' : 'en_CA');
 ---

@@ -6,6 +6,10 @@ export const langPaths = () => langs.map((lang) => ({ params: { lang: lang === '
 export const getLang = (param: string | undefined): Lang => (param === 'en' ? 'en' : 'fr');
 export const href = (lang: Lang, path = '') => `${lang === 'fr' ? '' : '/en'}/${path}`.replace(/\/+$/, '') || '/';
 
+// URL absolue canonique : barre finale, comme les sert GitHub Pages (sinon redirection 301).
+export const absUrl = (lang: Lang, path: string, site: URL | undefined) =>
+  new URL(href(lang, path).replace(/\/?$/, '/'), site).href;
+
 export const ui = {
   fr: {
     tagline: 'Un petit studio québécois qui fait graviter des applications utiles autour de la vie de tous les jours.',

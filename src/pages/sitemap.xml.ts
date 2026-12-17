@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { href, langs } from '../i18n';
+import { absUrl, langs } from '../i18n';
 
 // Plan du site : accueil, mentions légales et pages de chaque application, en FR et EN.
 export const GET: APIRoute = async ({ site }) => {
@@ -8,7 +8,7 @@ export const GET: APIRoute = async ({ site }) => {
   const paths = ['', 'legal', ...apps.flatMap(({ id, data }) => [
     `apps/${id}`, `apps/${id}/support`, `apps/${id}/privacy`, ...(data.accounts ? [`apps/${id}/delete-account`] : []),
   ])];
-  const url = (l: (typeof langs)[number], p: string) => new URL(href(l, p), site).href;
+  const url = (l: (typeof langs)[number], p: string) => absUrl(l, p, site);
   const body = paths.flatMap((p) => langs.map((l) => `  <url>
     <loc>${url(l, p)}</loc>
 ${langs.map((a) => `    <xhtml:link rel="alternate" hreflang="${a}-CA" href="${url(a, p)}"/>`).join('\n')}
