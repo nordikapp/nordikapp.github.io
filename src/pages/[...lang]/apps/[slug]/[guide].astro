@@ -1,0 +1,101 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import StoreButtons from '../../../../components/StoreButtons.astro';
+import AppIcon from '../../../../components/AppIcon.astro';
+import { site } from '../../../../site.config';
+import { ui, href, absUrl, langPaths, getLang, fmtDate } from '../../../../i18n';
+import { appId, orgRef } from '../../../../schema';
+
+// Un guide n'est publié que s'il existe dans les deux langues (hreflang réciproques).
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  const key = (g: (typeof guides)[number]) => `${g.data.app}/${g.data.page}`;
+  const both = (k: string) => ['fr', 'en'].every((l) => guides.some((g) => g.id.startsWith(`${l}/`) && key(g) === k));
+  return langPaths().flatMap(({ params }) => {
+    const lang = getLang(params.lang);
+    return guides
+      .filter((g) => g.id.startsWith(`${lang}/`) && both(key(g)))
+      .map((g) => ({ params: { ...params, slug: g.data.app, guide: g.data.page }, props: { guide: g } }));
+  });
+}
+const { guide } = Astro.props;
+const lang = getLang(Astro.params.lang);
+const t = ui[lang];
+const app = (await getEntry('apps', guide.data.app))!;
+const { data } = app;
+const { Content } = await render(guide);
+const path = `apps/${app.id}/${guide.data.page}`;
+const pageUrl = absUrl(lang, path, Astro.site);
+const website = data.website && (typeof data.website === 'string' ? data.website : data.website[lang]);
+const siblings = (await getCollection('guides'))
+  .filter((g) => g.id.startsWith(`${lang}/`) && g.data.app === app.id && g.data.page !== guide.data.page)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const jsonLd: object[] = [
+  {
+    '@type': 'Article',
+    headline: guide.data.title,
+    description: guide.data.description,
+    url: pageUrl,
+    inLanguage: lang === 'fr' ? 'fr-CA' : 'en-CA',
+    dateModified: guide.data.updated.toISOString().slice(0, 10),
+    about: { '@id': appId(app.id) },
+    author: orgRef,
+    publisher: orgRef,
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: site.brand, item: absUrl(lang, '', Astro.site) },
+      { '@type': 'ListItem', position: 2, name: data.name, item: absUrl(lang, `apps/${app.id}`, Astro.site) },
+      { '@type': 'ListItem', position: 3, name: guide.data.navTitle, item: pageUrl },
+    ],
+  },
+];
+if (guide.data.faq.length) {
+  jsonLd.push({
+    '@type': 'FAQPage',
+    mainEntity: guide.data.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  });
+}
+---
+<Base lang={lang} title={guide.data.title} fullTitle={`${guide.data.title} · ${data.name}`} description={guide.data.description} image={data.ogImage && (typeof data.ogImage === 'string' ? data.ogImage : data.ogImage[lang])} jsonLd={jsonLd} altPath={path}>
+  <article class="wrap doc guide" style={`--c:${data.color}`}>
+    <nav class="crumbs"><a href={href(lang)}>{site.brand}</a> › <a href={href(lang, `apps/${app.id}`)}>{data.name}</a></nav>
+    <h1>{guide.data.title}</h1>
+    <p class="muted">{t.updated} : {fmtDate(guide.data.updated, lang)}</p>
+    <Content />
+
+    {guide.data.faq.length > 0 && (
+      <>
+        <h2>{t.faqTitle}</h2>
+        <div class="faq">
+          {guide.data.faq.map((f) => (
+            <details>
+              <summary><h3>{f.q}</h3></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </>
+    )}
+
+    <aside class="guide-cta">
+      <AppIcon color={data.color} monogram={data.monogram} icon={data.icon} size={56} />
+      <div>
+        <p class="guide-cta-title">{data.name}</p>
+        <p>{data.summary?.[lang] ?? data.tagline[lang]}</p>
+        <p><a href={href(lang, `apps/${app.id}`)}>{lang === 'fr' ? `Voir la fiche de ${data.name}` : `See the ${data.name} page`}</a></p>
+        <StoreButtons lang={lang} links={data.links} site={website} />
+      </div>
+    </aside>
+
+    {siblings.length > 0 && (
+      <>
+        <h2>{lang === 'fr' ? 'Autres guides' : 'More guides'}</h2>
+        <ul>{siblings.map((g) => <li><a href={href(lang, `apps/${app.id}/${g.data.page}`)}>{g.data.title}</a></li>)}</ul>
+      </>
+    )}
+  </article>
+</Base>

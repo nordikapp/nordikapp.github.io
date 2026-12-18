@@ -26,6 +26,9 @@ const website = data.website && pick(data.website);
 
 // Données structurées : application, FAQ, fil d'Ariane.
 const osNames = { ios: 'iOS', android: 'Android', web: 'Web' };
+const guides = (await getCollection('guides'))
+  .filter((g) => g.id.startsWith(`${lang}/`) && g.data.app === id)
+  .sort((a, b) => a.data.order - b.data.order);
 const storeLinks = [data.links.appStore, data.links.googlePlay].filter(Boolean) as string[];
 const languages = data.languages ?? [];
 const jsonLd: object[] = [
@@ -172,6 +175,17 @@ if (data.faq.length) {
     )}
     {data.steps.length === 0 && <StoreButtons lang={lang} links={data.links} site={website} />}
   </section>
+
+  {guides.length > 0 && (
+    <section class="wrap section" style={`--c:${data.color}`}>
+      <h2>{t.guidesTitle}</h2>
+      <ul class="guide-list">
+        {guides.map((g) => (
+          <li><a href={href(lang, `apps/${id}/${g.data.page}`)}><strong>{g.data.navTitle}</strong><span>{g.data.description}</span></a></li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   {data.faq.length > 0 && (
     <section class="wrap section">

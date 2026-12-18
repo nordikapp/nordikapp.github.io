@@ -49,6 +49,9 @@ export const ui = {
     aboutPageTitle: 'À propos',
     aboutPageDescription: 'Nordik App Galaxy est le nom commercial de 11240846 Canada Inc., entreprise québécoise fondée en 2019 au Saguenay par deux développeurs d’expérience en solutions Web et mobiles.',
     summaryTitle: 'En bref',
+    guidesTitle: 'Guides',
+    guideCta: 'Essayer',
+
     factPrice: 'Prix',
     factPlatforms: 'Plateformes',
     factLanguages: 'Langues',
@@ -95,6 +98,9 @@ export const ui = {
     aboutPageTitle: 'About',
     aboutPageDescription: 'Nordik App Galaxy is the trade name of 11240846 Canada Inc., a Québec company founded in 2019 in Saguenay by two developers experienced in web and mobile solutions.',
     summaryTitle: 'At a glance',
+    guidesTitle: 'Guides',
+    guideCta: 'Try',
+
     factPrice: 'Price',
     factPlatforms: 'Platforms',
     factLanguages: 'Languages',

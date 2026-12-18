@@ -7,6 +7,7 @@ import { lastmod } from '../lastmod';
 // Les pages « suppression de compte » restent accessibles mais hors index (noindex) : absentes d'ici.
 export const GET: APIRoute = async ({ site }) => {
   const apps = await getCollection('apps');
+  const guides = (await getCollection('guides')).filter((g) => g.id.startsWith('fr/'));
   const page = (path: string, files: string[]) => ({ path, mod: lastmod(files) });
   const pages = [
     page('', ['src/pages/[...lang]/index.astro', 'src/content/apps']),
@@ -21,6 +22,10 @@ export const GET: APIRoute = async ({ site }) => {
         page(`apps/${id}/privacy`, [md, `${dir}/privacy.astro`, 'src/layouts/Doc.astro']),
       ];
     }),
+    ...guides.map(({ data }) => page(`apps/${data.app}/${data.page}`, [
+      `src/content/guides/fr/${data.page}.md`, `src/content/guides/en/${data.page}.md`,
+      `src/content/apps/${data.app}.md`, 'src/pages/[...lang]/apps/[slug]/[guide].astro',
+    ])),
   ];
   const url = (l: (typeof langs)[number], p: string) => absUrl(l, p, site);
   const body = pages.flatMap(({ path, mod }) => langs.map((l) => `  <url>

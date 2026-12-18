@@ -58,4 +58,21 @@ const apps = defineCollection({
   }),
 });
 
-export const collections = { apps };
+// Guides par intention de recherche : un fichier Markdown par guide et par langue
+// (src/content/guides/<fr|en>/<slug>.md), publié sous /apps/<app>/<slug>/.
+const guides = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/guides' }),
+  schema: z.object({
+    app: z.string(),
+    page: z.string(),
+    order: z.number(),
+    title: z.string(),
+    // Titre court pour les listes de liens.
+    navTitle: z.string(),
+    description: z.string(),
+    updated: z.coerce.date(),
+    faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+  }),
+});
+
+export const collections = { apps, guides };

@@ -204,3 +204,18 @@ main { flex: 1; }
 .lead-doc { font-size: 1.15rem; margin: 0.6rem 0 1.5rem; }
 .about-apps { padding-left: 1.2rem; }
 .about-apps li { margin-bottom: 0.5rem; }
+
+/* Guides */
+.crumbs { font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; }
+.guide h2 { font-size: 1.45rem; margin-top: 2.4rem; }
+.guide table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.95rem; }
+.guide th, .guide td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+.guide th { background: var(--surface); }
+.guide-cta { display: flex; gap: 20px; align-items: flex-start; margin: 3rem 0 1rem; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--c); border-radius: var(--radius); }
+.guide-cta p { margin: 0 0 0.6rem; }
+.guide-cta-title { font-weight: 700; font-size: 1.15rem; }
+.guide-list { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.guide-list a { display: block; padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); text-decoration: none; color: inherit; height: 100%; }
+.guide-list a:hover { border-color: var(--c); }
+.guide-list strong { display: block; margin-bottom: 4px; }
+.guide-list span { color: var(--muted); font-size: 0.95rem; }
