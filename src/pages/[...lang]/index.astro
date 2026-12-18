@@ -25,7 +25,7 @@ const apps = (await getCollection('apps')).sort((a, b) => a.data.order - b.data.
       {apps.map(({ id, data }) => (
         <li class="card" style={`--c:${data.color}`}>
           <a href={href(lang, `apps/${id}`)}>
-            <AppIcon color={data.color} monogram={data.monogram} />
+            <AppIcon color={data.color} monogram={data.monogram} icon={data.icon} />
             <h3>{data.name}</h3>
             <p>{data.tagline[lang]}</p>
             <p class="meta">

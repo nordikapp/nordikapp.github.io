@@ -21,6 +21,7 @@ const pick = (v: string | { fr: string; en: string }) => (typeof v === 'string' 
 const screenshots = data.screenshots.map((s) => ({ src: pick(s.src), alt: s.alt[lang] }));
 const [heroShot, ...shots] = screenshots;
 const description = data.seoDescription?.[lang] ?? data.tagline[lang];
+const website = data.website && pick(data.website);
 
 // Données structurées : application, FAQ, fil d'Ariane.
 const osNames = { ios: 'iOS', android: 'Android', web: 'Web' };
@@ -37,6 +38,7 @@ const jsonLd: object[] = [
     ...(data.screenshots.length && { screenshot: screenshots.map((s) => abs(s.src)) }),
     ...(data.links.appStore || data.links.googlePlay ? { downloadUrl: [data.links.appStore, data.links.googlePlay].filter(Boolean) } : {}),
     ...(data.links.web && { installUrl: data.links.web }),
+    ...(website && { sameAs: [website] }),
     ...(data.free && { offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' } }),
     author: { '@type': 'Person', name: data.maker },
     publisher: { '@type': 'Organization', name: site.brand, legalName: site.legalName, url: abs('/'), email: site.email },
@@ -71,7 +73,7 @@ if (data.faq.length) {
     <div class:list={['wrap', { 'hero-split': heroShot }]}>
       <div>
         <div class="app-head">
-          <AppIcon color={data.color} monogram={data.monogram} size={heroShot ? 72 : 96} />
+          <AppIcon color={data.color} monogram={data.monogram} icon={data.icon} size={heroShot ? 72 : 96} />
           <div>
             <h1>{data.name}</h1>
             <p class="meta">
@@ -82,7 +84,7 @@ if (data.faq.length) {
         </div>
         <p class="kicker app-kicker">{data.tagline[lang]}</p>
         {data.headline && <p class="lead">{data.headline[lang]}</p>}
-        <StoreButtons lang={lang} links={data.links} light />
+        <StoreButtons lang={lang} links={data.links} site={website} light />
       </div>
       {heroShot && (
         <div class="hero-phone">
@@ -135,16 +137,21 @@ if (data.faq.length) {
     </section>
   )}
 
-  <section class="wrap section">
+  <section class="wrap section" style={`--c:${data.color}`}>
     <h2>{t.overview}</h2>
     <p class="prose">{data.description[lang]}</p>
+    {website && (
+      <p class="prose site-note">
+        {t.websiteNote} <a href={website} rel="noopener">{new URL(website).host}</a>.
+      </p>
+    )}
     {data.audience && (
       <>
         <h3 class="sub">{t.audienceTitle}</h3>
         <ul class="chips">{data.audience[lang].map((a) => <li>{a}</li>)}</ul>
       </>
     )}
-    {data.steps.length === 0 && <StoreButtons lang={lang} links={data.links} />}
+    {data.steps.length === 0 && <StoreButtons lang={lang} links={data.links} site={website} />}
   </section>
 
   {data.faq.length > 0 && (
@@ -166,7 +173,7 @@ if (data.faq.length) {
       <div class="wrap">
         <h2>{t.ctaTitle}</h2>
         <p class="lead">{t.ctaText}</p>
-        <StoreButtons lang={lang} links={data.links} light />
+        <StoreButtons lang={lang} links={data.links} site={website} light />
       </div>
     </section>
   )}

@@ -14,6 +14,8 @@ const apps = defineCollection({
     order: z.number(),
     color: z.string(),
     monogram: z.string().max(2),
+    // Icône réelle (PNG carré dans public/). Sans elle, la pastille affiche le monogramme.
+    icon: z.string().optional(),
     status: z.enum(['live', 'beta', 'soon']),
     platforms: z.array(z.enum(['ios', 'android', 'web'])),
     maker: z.string(),
@@ -30,6 +32,8 @@ const apps = defineCollection({
         web: z.string().url().optional(),
       })
       .default({}),
+    // Site officiel de l'application, hors NordikApp : la fiche le décrit et y renvoie.
+    website: img.optional(),
     privacyUpdated: z.coerce.date(),
     // Page vitrine enrichie (optionnel). Sans ces champs, la page reste minimale.
     seoTitle: l10n.optional(),

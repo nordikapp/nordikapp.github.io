@@ -40,6 +40,7 @@ export const ui = {
     ctaTitle: 'Téléchargement',
     ctaText: 'Gratuit sur iPhone, iPad, Android et dans le navigateur.',
     free: 'Gratuit',
+    websiteNote: 'Tarifs, démonstration, guides et nouveautés sont présentés sur le site officiel,',
   },
   en: {
     tagline: 'A small studio from Québec, putting useful apps into orbit around everyday life.',
@@ -70,6 +71,7 @@ export const ui = {
     ctaTitle: 'Download',
     ctaText: 'Free on iPhone, iPad, Android and in the browser.',
     free: 'Free',
+    websiteNote: 'Pricing, the demo, guides and release notes are on the official website,',
   },
 } as const;
 

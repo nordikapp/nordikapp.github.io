@@ -2,6 +2,7 @@
 name: Volley Event
 order: 1
 color: "#f59e0b"
+icon: /apps/volleyevent/icon.png
 monogram: VE
 status: live
 platforms: [ios, android, web]

@@ -1,5 +1,7 @@
 ---
-interface Props { color: string; monogram: string; size?: number }
-const { color, monogram, size = 56 } = Astro.props;
+interface Props { color: string; monogram: string; icon?: string; size?: number }
+const { color, monogram, icon, size = 56 } = Astro.props;
 ---
-<span class="app-icon" style={`--c:${color};--s:${size}px`} aria-hidden="true">{monogram}</span>
+{icon
+  ? <img class="app-icon app-icon-img" src={icon} alt="" width={size} height={size} style={`--c:${color};--s:${size}px`} />
+  : <span class="app-icon" style={`--c:${color};--s:${size}px`} aria-hidden="true">{monogram}</span>}
