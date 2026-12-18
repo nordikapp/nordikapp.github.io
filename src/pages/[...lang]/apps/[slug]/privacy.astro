@@ -12,8 +12,9 @@ const { app } = Astro.props;
 const { data, id } = app;
 const lang = getLang(Astro.params.lang);
 const third = data.thirdParties;
+const description = lang === 'fr' ? `Politique de confidentialité de ${data.name} : renseignements recueillis, finalités, hébergement, conservation et droits (Loi 25, LPRPDE).` : `${data.name} privacy policy: data collected, purposes, hosting, retention and your rights (Québec Law 25, PIPEDA).`;
 ---
-<Doc lang={lang} title={ui[lang].privacy} kicker={data.name} altPath={`apps/${id}/privacy`} updated={data.privacyUpdated}>
+<Doc lang={lang} title={ui[lang].privacy} description={description} kicker={data.name} altPath={`apps/${id}/privacy`} updated={data.privacyUpdated}>
   {lang === 'fr' ? (
     <>
       <p>La présente politique décrit comment {site.legalName}, faisant affaire sous le nom {site.brand}, traite les renseignements personnels recueillis par {data.name}. Elle est rédigée conformément à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec (Loi 25) et à la LPRPDE.</p>

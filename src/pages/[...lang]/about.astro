@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.config';
+import { ui, href, absUrl, langPaths, getLang } from '../../i18n';
+import { orgRef } from '../../schema';
+
+export const getStaticPaths = langPaths;
+const lang = getLang(Astro.params.lang);
+const t = ui[lang];
+const fr = lang === 'fr';
+const apps = (await getCollection('apps')).sort((a, b) => a.data.order - b.data.order);
+const pick = (v: string | { fr: string; en: string }) => (typeof v === 'string' ? v : v[lang]);
+
+const jsonLd = [
+  {
+    '@type': 'AboutPage',
+    url: absUrl(lang, 'about', Astro.site),
+    name: t.aboutPageTitle,
+    inLanguage: fr ? 'fr-CA' : 'en-CA',
+    about: orgRef,
+    mainEntity: orgRef,
+  },
+];
+---
+<Base lang={lang} title={t.aboutPageTitle} description={t.aboutPageDescription} altPath="about" jsonLd={jsonLd}>
+  <article class="wrap doc">
+    <p class="kicker">{site.brand}</p>
+    <h1>{t.aboutPageTitle}</h1>
+    <p class="lead-doc">{t.aboutPageDescription}</p>
+
+    <dl class="facts">
+      <dt>{fr ? 'Dénomination' : 'Legal name'}</dt><dd>{site.legalName}</dd>
+      <dt>{fr ? 'Nom commercial' : 'Trade name'}</dt><dd>{site.brand}</dd>
+      <dt>{fr ? 'Fondation' : 'Founded'}</dt><dd>{site.founded}</dd>
+      <dt>{fr ? 'Siège' : 'Based in'}</dt><dd>{site.locality}, Québec, Canada</dd>
+      <dt>NEQ</dt><dd>{site.neq}</dd>
+      <dt>{fr ? 'Langues' : 'Languages'}</dt><dd>{fr ? 'français, anglais' : 'French, English'}</dd>
+      <dt>{fr ? 'Courriel' : 'Email'}</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+    </dl>
+
+    <h2>{fr ? 'Qui nous sommes' : 'Who we are'}</h2>
+    {fr ? (
+      <>
+        <p>{site.legalName} est une entreprise québécoise créée en {site.founded} par deux développeurs d’expérience en solutions Web et mobiles. Elle est établie au Saguenay.</p>
+        <p>{site.brand} est le nom commercial de l’entreprise. Volley Event, Tounes, Galenit et MyLittleLibrary sont les noms de ses applications : chacune porte son propre nom, et toutes sont conçues, publiées et entretenues par {site.legalName}.</p>
+      </>
+    ) : (
+      <>
+        <p>{site.legalName} is a Québec company founded in {site.founded} by two developers experienced in web and mobile solutions. It is based in Saguenay.</p>
+        <p>{site.brand} is the company’s trade name. Volley Event, Tounes, Galenit and MyLittleLibrary are the names of its apps: each has its own name, and all of them are designed, published and maintained by {site.legalName}.</p>
+      </>
+    )}
+
+    <h2>{fr ? 'Nos applications' : 'Our apps'}</h2>
+    <ul class="about-apps">
+      {apps.map(({ id, data }) => (
+        <li>
+          <a href={href(lang, `apps/${id}`)}>{data.name}</a> · {data.tagline[lang]}
+          {' '}<span class="muted">({t.status[data.status]}{data.website && <>, <a href={pick(data.website)} rel="noopener">{new URL(pick(data.website)).host}</a></>})</span>
+        </li>
+      ))}
+    </ul>
+
+    <h2>{fr ? 'Nos engagements' : 'Our commitments'}</h2>
+    {fr ? (
+      <ul>
+        <li>Des applications en français et en anglais, pensées pour les utilisateurs du Québec et du Canada.</li>
+        <li>Aucune vente de renseignements personnels et aucune publicité ciblée. Chaque application a sa politique de confidentialité, conforme à la Loi 25 et à la LPRPDE.</li>
+        <li>Un support assuré par l’équipe qui développe les applications, avec une réponse en général sous deux jours ouvrables.</li>
+      </ul>
+    ) : (
+      <ul>
+        <li>Apps in French and English, built for users in Québec and across Canada.</li>
+        <li>No sale of personal information and no targeted advertising. Each app has its own privacy policy, compliant with Québec’s Law 25 and PIPEDA.</li>
+        <li>Support handled by the team that builds the apps, usually within two business days.</li>
+      </ul>
+    )}
+
+    <p><a class="button" href={`mailto:${site.email}`}>{t.contact} · {site.email}</a></p>
+  </article>
+</Base>

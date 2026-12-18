@@ -2,10 +2,10 @@
 import Base from './Base.astro';
 import { ui, fmtDate, type Lang } from '../i18n';
 
-interface Props { lang: Lang; title: string; altPath: string; kicker?: string; updated?: Date }
-const { lang, title, altPath, kicker, updated } = Astro.props;
+interface Props { lang: Lang; title: string; altPath: string; kicker?: string; updated?: Date; description?: string; noindex?: boolean }
+const { lang, title, altPath, kicker, updated, description, noindex } = Astro.props;
 ---
-<Base lang={lang} title={kicker ? `${title} · ${kicker}` : title} altPath={altPath}>
+<Base lang={lang} title={kicker ? `${title} · ${kicker}` : title} altPath={altPath} description={description} noindex={noindex}>
   <article class="wrap doc">
     {kicker && <p class="kicker">{kicker}</p>}
     <h1>{title}</h1>

@@ -7,7 +7,7 @@ export const getStaticPaths = langPaths;
 const lang = getLang(Astro.params.lang);
 const fr = lang === 'fr';
 ---
-<Doc lang={lang} title={ui[lang].legal} altPath="legal">
+<Doc lang={lang} title={ui[lang].legal} altPath="legal" description={fr ? `Mentions légales de ${site.brand} : ${site.legalName}, NEQ ${site.neq}, ${site.locality} (Québec).` : `Legal notice for ${site.brand}: ${site.legalName}, Québec business number ${site.neq}, ${site.locality}, Québec.`}>
   <dl class="facts">
     <dt>{fr ? 'Dénomination' : 'Legal name'}</dt><dd>{site.legalName}</dd>
     <dt>{fr ? 'Nom d’affaires' : 'Business name'}</dt><dd>{site.brand} ({site.brandFr})</dd>

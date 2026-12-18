@@ -1,6 +1,6 @@
-# NordikApp Galaxy · site web
+# Nordik App Galaxy · site web
 
-Site vitrine statique (Astro) de NordikApp Galaxy, hébergé sur GitHub Pages.
+Site vitrine statique (Astro) de Nordik App Galaxy, hébergé sur GitHub Pages.
 Sert de site officiel pour les comptes développeur Apple et Google Play.
 
 ## Développement

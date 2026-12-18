@@ -12,8 +12,9 @@ const { app } = Astro.props;
 const { data, id } = app;
 const lang = getLang(Astro.params.lang);
 const subject = encodeURIComponent(`[${data.name}] ${lang === 'fr' ? 'Suppression de compte' : 'Account deletion'}`);
+const description = lang === 'fr' ? `Supprimer son compte ${data.name} depuis l’application ou par courriel, et données effacées.` : `Delete your ${data.name} account from the app or by email, and what data is erased.`;
 ---
-<Doc lang={lang} title={ui[lang].deleteAccount} kicker={data.name} altPath={`apps/${id}/delete-account`}>
+<Doc lang={lang} title={ui[lang].deleteAccount} description={description} noindex kicker={data.name} altPath={`apps/${id}/delete-account`}>
   {lang === 'fr' ? (
     <>
       <h2>Depuis l’application</h2>

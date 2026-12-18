@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # historique complet : sert aux dates <lastmod> du sitemap
       - uses: withastro/action@v4
 
   deploy:
@@ -30,3 +32,31 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Signale à Bing (et aux autres moteurs IndexNow) les pages modifiées par ce déploiement :
+  # celles dont le <lastmod> est le plus récent du sitemap. Un échec ne bloque pas le déploiement.
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Notify IndexNow
+        env:
+          HOST: nordikapp.ca
+          KEY: 5e9d07d73e3407d6b7bf67e3b4194bdd
+        run: |
+          sleep 60
+          curl -fsS "https://$HOST/sitemap.xml" -o sitemap.xml
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          xml = open('sitemap.xml').read()
+          pages = re.findall(r'<loc>(.*?)</loc>\s*<lastmod>(.*?)</lastmod>', xml)
+          latest = max(m for _, m in pages)
+          urls = [u for u, m in pages if m == latest]
+          print(f'{len(urls)} URL(s) modifiée(s) le {latest}')
+          body = json.dumps({'host': os.environ['HOST'], 'key': os.environ['KEY'],
+                             'keyLocation': f"https://{os.environ['HOST']}/{os.environ['KEY']}.txt", 'urlList': urls}).encode()
+          req = urllib.request.Request('https://api.indexnow.org/indexnow', data=body,
+                                       headers={'Content-Type': 'application/json; charset=utf-8'})
+          print('IndexNow :', urllib.request.urlopen(req).status)
+          PY

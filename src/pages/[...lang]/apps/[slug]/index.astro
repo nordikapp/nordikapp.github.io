@@ -6,6 +6,7 @@ import Icon from '../../../../components/Icon.astro';
 import StoreButtons from '../../../../components/StoreButtons.astro';
 import { site } from '../../../../site.config';
 import { ui, href, absUrl, langPaths, getLang } from '../../../../i18n';
+import { appId, orgRef } from '../../../../schema';
 
 export async function getStaticPaths() {
   const apps = await getCollection('apps');
@@ -25,26 +26,29 @@ const website = data.website && pick(data.website);
 
 // Données structurées : application, FAQ, fil d'Ariane.
 const osNames = { ios: 'iOS', android: 'Android', web: 'Web' };
+const storeLinks = [data.links.appStore, data.links.googlePlay].filter(Boolean) as string[];
+const languages = data.languages ?? [];
 const jsonLd: object[] = [
   {
-    '@context': 'https://schema.org',
     '@type': data.platforms.includes('web') && data.platforms.length === 1 ? 'WebApplication' : 'MobileApplication',
+    '@id': appId(id),
     name: data.name,
-    description: data.description[lang],
+    description: data.summary?.[lang] ?? data.description[lang],
     url: pageUrl,
     applicationCategory: data.category,
     operatingSystem: data.platforms.map((p) => osNames[p]).join(', '),
-    inLanguage: ['fr-CA', 'en-CA'],
+    ...(languages.length && { inLanguage: languages.map((l) => `${l}-CA`) }),
     ...(data.screenshots.length && { screenshot: screenshots.map((s) => abs(s.src)) }),
-    ...(data.links.appStore || data.links.googlePlay ? { downloadUrl: [data.links.appStore, data.links.googlePlay].filter(Boolean) } : {}),
+    ...(data.icon && { image: abs(data.icon) }),
+    ...(storeLinks.length && { downloadUrl: storeLinks }),
     ...(data.links.web && { installUrl: data.links.web }),
-    ...(website && { sameAs: [website] }),
-    ...(data.free && { offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' } }),
-    author: { '@type': 'Person', name: data.maker },
-    publisher: { '@type': 'Organization', name: site.brand, legalName: site.legalName, url: abs('/'), email: site.email },
+    ...((website || storeLinks.length) && { sameAs: [website, ...storeLinks].filter(Boolean) }),
+    ...(data.free && { isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' } }),
+    ...(data.features.length && { featureList: data.features.map((f) => f.title[lang]) }),
+    author: orgRef,
+    publisher: orgRef,
   },
   {
-    '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: site.brand, item: absUrl(lang, '', Astro.site) },
@@ -54,7 +58,6 @@ const jsonLd: object[] = [
 ];
 if (data.faq.length) {
   jsonLd.push({
-    '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: data.faq.map((f) => ({ '@type': 'Question', name: f.q[lang], acceptedAnswer: { '@type': 'Answer', text: f.a[lang] } })),
   });
@@ -93,6 +96,22 @@ if (data.faq.length) {
       )}
     </div>
   </section>
+
+  {data.summary && (
+    <section class="wrap section glance" style={`--c:${data.color}`}>
+      <h2>{t.summaryTitle}</h2>
+      <p class="prose glance-lead">{data.summary[lang]}</p>
+      <dl class="facts glance-facts">
+        {data.price && <><dt>{t.factPrice}</dt><dd>{data.price[lang]}</dd></>}
+        <dt>{t.factPlatforms}</dt><dd>{data.platforms.map((p) => t.platforms[p]).join(', ')}</dd>
+        {languages.length > 0 && <><dt>{t.factLanguages}</dt><dd>{languages.map((l) => t.languageNames[l]).join(', ')}</dd></>}
+        <dt>{t.factStatus}</dt><dd>{t.status[data.status]}</dd>
+        {data.facts.map((f) => <><dt>{f.label[lang]}</dt><dd>{f.value[lang]}</dd></>)}
+        <dt>{t.factPublisher}</dt><dd><a href={href(lang, 'about')}>{site.brand}</a> ({site.legalName}), {site.locality}, Québec</dd>
+        {website && <><dt>{t.factWebsite}</dt><dd><a href={website} rel="noopener">{new URL(website).host}</a></dd></>}
+      </dl>
+    </section>
+  )}
 
   {data.steps.length > 0 && (
     <section class="wrap section">

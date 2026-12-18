@@ -17,6 +17,8 @@ const apps = defineCollection({
     // Icône réelle (PNG carré dans public/). Sans elle, la pastille affiche le monogramme.
     icon: z.string().optional(),
     status: z.enum(['live', 'beta', 'soon']),
+    // Langues de l'interface, déclarées seulement si vérifiées.
+    languages: z.array(z.enum(['fr', 'en'])).optional(),
     platforms: z.array(z.enum(['ios', 'android', 'web'])),
     maker: z.string(),
     tagline: l10n,
@@ -42,6 +44,12 @@ const apps = defineCollection({
     category: z.string().default('UtilitiesApplication'),
     ogImage: img.optional(),
     headline: l10n.optional(),
+    // « En bref » : définition autonome, reprise telle quelle par l'accueil et les moteurs de réponse.
+    summary: l10n.optional(),
+    // Prix en une phrase (affiché dans « En bref »).
+    price: l10n.optional(),
+    // Caractéristiques vérifiées, affichées en tableau sous « En bref ».
+    facts: z.array(z.object({ label: l10n, value: l10n })).default([]),
     screenshots: z.array(z.object({ src: img, alt: l10n })).default([]),
     steps: z.array(z.object({ title: l10n, text: l10n })).default([]),
     features: z.array(z.object({ icon: z.string(), title: l10n, text: l10n })).default([]),

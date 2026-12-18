@@ -2,19 +2,25 @@
 import '../styles/global.css';
 import { site } from '../site.config';
 import { ui, href, absUrl, type Lang } from '../i18n';
+import { organization, website } from '../schema';
 
 interface Props {
   lang: Lang; title?: string; description?: string; altPath: string;
   // Titre complet (remplace « title · marque »), image de partage, données structurées.
   fullTitle?: string; image?: string; jsonLd?: object[];
+  // Page utile aux utilisateurs mais sans intérêt dans les résultats de recherche.
+  noindex?: boolean;
 }
-const { lang, title, description, altPath, fullTitle, image, jsonLd = [] } = Astro.props;
+const { lang, title, description, altPath, fullTitle, image, jsonLd = [], noindex = false } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
 const pageTitle = fullTitle ?? (title ? `${title} · ${site.brand}` : `${site.brand} · ${lang === 'fr' ? site.brandFr : 'The Nordic App Galaxy'}`);
 const desc = description ?? t.tagline;
 const abs = (l: Lang) => absUrl(l, altPath, Astro.site);
-const ogImage = image ? new URL(image, Astro.site).href : undefined;
+// Image de partage par défaut quand la page n'en fournit pas.
+const ogImage = new URL(image ?? (lang === 'fr' ? '/og.png' : '/og-en.png'), Astro.site).href;
+// Un seul graphe : l'entité et le site, puis les données propres à la page.
+const graph = { '@context': 'https://schema.org', '@graph': [organization(lang), website(), ...jsonLd.map(({ '@context': _, ...d }: any) => d)] };
 const locale = (l: Lang) => (l === 'fr' ? 'fr_CA' : 'en_CA');
 ---
 <!doctype html>
@@ -24,7 +30,9 @@ const locale = (l: Lang) => (l === 'fr' ? 'fr_CA' : 'en_CA');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={desc} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={abs(lang)} />
     <link rel="alternate" hreflang="fr-CA" href={abs('fr')} />
     <link rel="alternate" hreflang="en-CA" href={abs('en')} />
@@ -37,11 +45,13 @@ const locale = (l: Lang) => (l === 'fr' ? 'fr_CA' : 'en_CA');
     <meta property="og:url" content={abs(lang)} />
     <meta property="og:locale" content={locale(lang)} />
     <meta property="og:locale:alternate" content={locale(other)} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    {ogImage && <meta property="og:image:width" content="1200" />}
-    {ogImage && <meta property="og:image:height" content="630" />}
-    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
-    {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={desc} />
+    <script type="application/ld+json" set:html={JSON.stringify(graph)} />
   </head>
   <body>
     <header class="topbar">
@@ -49,7 +59,10 @@ const locale = (l: Lang) => (l === 'fr' ? 'fr_CA' : 'en_CA');
         <img src="/favicon.svg" alt="" width="28" height="28" />
         <span>{site.brand}</span>
       </a>
-      <a class="lang" href={href(other, altPath)} hreflang={other}>{t.switchLang}</a>
+      <nav class="topnav">
+        <a href={href(lang, 'about')}>{t.aboutLink}</a>
+        <a class="lang" href={href(other, altPath)} hreflang={other}>{t.switchLang}</a>
+      </nav>
     </header>
     <main><slot /></main>
     <footer class="footer">
@@ -60,6 +73,7 @@ const locale = (l: Lang) => (l === 'fr' ? 'fr_CA' : 'en_CA');
         </div>
         <nav>
           <a href={`mailto:${site.email}`}>{site.email}</a>
+          <a href={href(lang, 'about')}>{t.aboutLink}</a>
           <a href={href(lang, 'legal')}>{t.legal}</a>
         </nav>
       </div>

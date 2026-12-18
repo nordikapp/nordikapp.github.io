@@ -3,19 +3,34 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import AppIcon from '../../components/AppIcon.astro';
 import { site } from '../../site.config';
-import { ui, href, langPaths, getLang } from '../../i18n';
+import { ui, href, absUrl, langPaths, getLang } from '../../i18n';
+import { appId, orgRef } from '../../schema';
 
 export const getStaticPaths = langPaths;
 const lang = getLang(Astro.params.lang);
 const t = ui[lang];
 const apps = (await getCollection('apps')).sort((a, b) => a.data.order - b.data.order);
+
+// Catalogue des apps : chaque élément renvoie à l'@id de l'app décrite sur sa fiche.
+const jsonLd = [
+  {
+    '@type': 'ItemList',
+    name: t.appsTitle,
+    itemListElement: apps.map(({ id, data }, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: absUrl(lang, `apps/${id}`, Astro.site),
+      item: { '@type': 'SoftwareApplication', '@id': appId(id), name: data.name, publisher: orgRef },
+    })),
+  },
+];
 ---
-<Base lang={lang} altPath="">
+<Base lang={lang} altPath="" fullTitle={t.homeTitle} description={t.homeDescription} jsonLd={jsonLd}>
   <section class="hero">
     <div class="wrap">
-      <p class="kicker">{lang === 'fr' ? site.brandFr : 'The Nordic App Galaxy'}</p>
-      <h1>{site.brand}</h1>
-      <p class="lead">{t.tagline}</p>
+      <p class="kicker">{site.brand}</p>
+      <h1>{t.homeH1}</h1>
+      <p class="lead">{t.homeIntro}</p>
     </div>
   </section>
 
@@ -27,7 +42,8 @@ const apps = (await getCollection('apps')).sort((a, b) => a.data.order - b.data.
           <a href={href(lang, `apps/${id}`)}>
             <AppIcon color={data.color} monogram={data.monogram} icon={data.icon} />
             <h3>{data.name}</h3>
-            <p>{data.tagline[lang]}</p>
+            <p class="card-tagline">{data.tagline[lang]}</p>
+            {data.summary && <p>{data.summary[lang]}</p>}
             <p class="meta">
               <span class="badge">{t.status[data.status]}</span>
               {data.platforms.map((p) => t.platforms[p]).join(' · ')}
@@ -48,6 +64,9 @@ const apps = (await getCollection('apps')).sort((a, b) => a.data.order - b.data.
   <section class="wrap section about">
     <h2>{t.aboutTitle}</h2>
     <p>{t.about}</p>
-    <p><a class="button" href={`mailto:${site.email}`}>{t.contact} · {site.email}</a></p>
+    <p>
+      <a class="button" href={href(lang, 'about')}>{t.aboutLink}</a>
+      <a class="button" href={`mailto:${site.email}`}>{t.contact} · {site.email}</a>
+    </p>
   </section>
 </Base>

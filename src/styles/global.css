@@ -47,6 +47,9 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
   backdrop-filter: blur(8px);
 }
 .brand { display: flex; gap: 10px; align-items: center; color: #fff; text-decoration: none; font-weight: 700; }
+.topnav { display: flex; gap: 16px; align-items: center; }
+.topnav > a:not(.lang) { color: #cfd5f2; text-decoration: none; font-size: 0.9rem; }
+.topnav > a:not(.lang):hover { color: #fff; }
 .lang { color: #cfd5f2; text-decoration: none; font-size: 0.9rem; border: 1px solid #39407a; padding: 4px 12px; border-radius: 999px; }
 .lang:hover { color: #fff; border-color: var(--aurora); }
 
@@ -81,6 +84,7 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
 .card:hover { transform: translateY(-3px); border-color: var(--c, var(--border)); }
 .card h3 { margin: 16px 0 4px; font-size: 1.25rem; }
 .card p { margin: 0 0 12px; color: var(--muted); }
+.card .card-tagline { color: var(--text); font-weight: 600; }
 .ghost { border-style: dashed; background: transparent; }
 .ghost:hover { transform: none; }
 .meta { font-size: 0.85rem; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -193,3 +197,10 @@ main { flex: 1; }
 .cta .lead { margin: 0 auto; }
 .cta .store-buttons { justify-content: center; }
 .app-links-wrap { padding-top: 0; }
+
+/* En bref */
+.glance-lead { font-size: 1.2rem; margin: 0 0 1.5rem; }
+.glance-facts { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--c); border-radius: var(--radius); padding: 20px 24px; max-width: 820px; }
+.lead-doc { font-size: 1.15rem; margin: 0.6rem 0 1.5rem; }
+.about-apps { padding-left: 1.2rem; }
+.about-apps li { margin-bottom: 0.5rem; }

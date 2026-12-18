@@ -13,8 +13,9 @@ const { data, id } = app;
 const lang = getLang(Astro.params.lang);
 const t = ui[lang];
 const subject = encodeURIComponent(`[${data.name}] Support`);
+const description = lang === 'fr' ? `Obtenir de l’aide pour ${data.name} : écrire au support de ${site.brand}, informations utiles à joindre et délai de réponse.` : `Get help with ${data.name}: contact ${site.brand} support, what to include and response time.`;
 ---
-<Doc lang={lang} title={t.support} kicker={data.name} altPath={`apps/${id}/support`}>
+<Doc lang={lang} title={t.support} description={description} kicker={data.name} altPath={`apps/${id}/support`}>
   {lang === 'fr' ? (
     <>
       <p>Une question, un problème ou une suggestion au sujet de {data.name} ? Écrivez-nous, nous répondons en général sous deux jours ouvrables.</p>
