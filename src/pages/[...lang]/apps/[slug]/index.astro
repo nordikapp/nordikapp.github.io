@@ -17,7 +17,9 @@ const lang = getLang(Astro.params.lang);
 const t = ui[lang];
 const pageUrl = absUrl(lang, `apps/${id}`, Astro.site);
 const abs = (p: string) => new URL(p, Astro.site).href;
-const [heroShot, ...shots] = data.screenshots;
+const pick = (v: string | { fr: string; en: string }) => (typeof v === 'string' ? v : v[lang]);
+const screenshots = data.screenshots.map((s) => ({ src: pick(s.src), alt: s.alt[lang] }));
+const [heroShot, ...shots] = screenshots;
 const description = data.seoDescription?.[lang] ?? data.tagline[lang];
 
 // Données structurées : application, FAQ, fil d'Ariane.
@@ -32,7 +34,7 @@ const jsonLd: object[] = [
     applicationCategory: data.category,
     operatingSystem: data.platforms.map((p) => osNames[p]).join(', '),
     inLanguage: ['fr-CA', 'en-CA'],
-    ...(data.screenshots.length && { screenshot: data.screenshots.map((s) => abs(s.src)) }),
+    ...(data.screenshots.length && { screenshot: screenshots.map((s) => abs(s.src)) }),
     ...(data.links.appStore || data.links.googlePlay ? { downloadUrl: [data.links.appStore, data.links.googlePlay].filter(Boolean) } : {}),
     ...(data.links.web && { installUrl: data.links.web }),
     ...(data.free && { offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' } }),
@@ -61,7 +63,7 @@ if (data.faq.length) {
   title={data.name}
   fullTitle={data.seoTitle?.[lang]}
   description={description}
-  image={data.ogImage}
+  image={data.ogImage && pick(data.ogImage)}
   jsonLd={jsonLd}
   altPath={`apps/${id}`}
 >
@@ -84,7 +86,7 @@ if (data.faq.length) {
       </div>
       {heroShot && (
         <div class="hero-phone">
-          <img class="phone" src={heroShot.src} alt={heroShot.alt[lang]} width="600" height="1304" fetchpriority="high" />
+          <img class="phone" src={heroShot.src} alt={heroShot.alt} width="600" height="1304" fetchpriority="high" />
         </div>
       )}
     </div>
@@ -111,7 +113,7 @@ if (data.faq.length) {
         <h2>{t.screensTitle}</h2>
         <ul class="shots">
           {shots.map((s) => (
-            <li><img class="phone" src={s.src} alt={s.alt[lang]} width="600" height="1304" loading="lazy" /></li>
+            <li><img class="phone" src={s.src} alt={s.alt} width="600" height="1304" loading="lazy" /></li>
           ))}
         </ul>
       </div>

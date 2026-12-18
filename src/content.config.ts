@@ -3,6 +3,8 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const l10n = z.object({ fr: z.string(), en: z.string() });
+// Chemin d'image unique, ou un par langue.
+const img = z.union([z.string(), l10n]);
 const l10nList = z.object({ fr: z.array(z.string()), en: z.array(z.string()) });
 
 const apps = defineCollection({
@@ -34,9 +36,9 @@ const apps = defineCollection({
     seoDescription: l10n.optional(),
     free: z.boolean().default(false),
     category: z.string().default('UtilitiesApplication'),
-    ogImage: z.string().optional(),
+    ogImage: img.optional(),
     headline: l10n.optional(),
-    screenshots: z.array(z.object({ src: z.string(), alt: l10n })).default([]),
+    screenshots: z.array(z.object({ src: img, alt: l10n })).default([]),
     steps: z.array(z.object({ title: l10n, text: l10n })).default([]),
     features: z.array(z.object({ icon: z.string(), title: l10n, text: l10n })).default([]),
     audience: l10nList.optional(),

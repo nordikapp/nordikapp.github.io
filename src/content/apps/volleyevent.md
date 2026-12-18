@@ -24,7 +24,7 @@ links:
 privacyUpdated: 2026-12-17
 free: true
 category: SportsApplication
-ogImage: /apps/volleyevent/og.jpg
+ogImage: { fr: /apps/volleyevent/og.jpg, en: /apps/volleyevent/en/og.jpg }
 seoTitle:
   fr: Volley Event · Application de gestion de tournois et de ligues de volleyball
   en: Volley Event · Volleyball tournament and league management app
@@ -35,15 +35,15 @@ headline:
   fr: Votre ligue du mardi soir comme votre tournoi de fin de saison, des inscriptions jusqu'à la finale.
   en: Your Tuesday night league and your end-of-season tournament, from sign-up to the final.
 screenshots:
-  - src: /apps/volleyevent/accueil.webp
+  - src: { fr: /apps/volleyevent/accueil.webp, en: /apps/volleyevent/en/accueil.webp }
     alt: { fr: "Écran d'accueil avec le prochain événement, les favoris et les équipes", en: Home screen with the next event, favorites and teams }
-  - src: /apps/volleyevent/pointage.webp
+  - src: { fr: /apps/volleyevent/pointage.webp, en: /apps/volleyevent/en/pointage.webp }
     alt: { fr: Saisie du pointage set par set pendant un match de tournoi, en: Set-by-set score entry during a tournament match }
-  - src: /apps/volleyevent/tableau.webp
+  - src: { fr: /apps/volleyevent/tableau.webp, en: /apps/volleyevent/en/tableau.webp }
     alt: { fr: Tableau final avec les demi-finales, en: Final bracket with the semi-finals }
-  - src: /apps/volleyevent/ligue.webp
+  - src: { fr: /apps/volleyevent/ligue.webp, en: /apps/volleyevent/en/ligue.webp }
     alt: { fr: "Match de ligue et classement de la semaine", en: League match and weekly standings }
-  - src: /apps/volleyevent/planning.webp
+  - src: { fr: /apps/volleyevent/planning.webp, en: /apps/volleyevent/en/planning.webp }
     alt: { fr: Planning des matchs de poule, en: Pool match schedule }
 steps:
   - title: { fr: Créer l'événement, en: Create the event }
