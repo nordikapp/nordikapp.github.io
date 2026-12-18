@@ -14,7 +14,6 @@ const fr = lang === 'fr';
     <dt>NEQ</dt><dd>{site.neq}</dd>
     <dt>{fr ? 'Adresse' : 'Address'}</dt><dd>{site.address}</dd>
     <dt>{fr ? 'Courriel' : 'Email'}</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
-    <dt>{fr ? 'Fondateur' : 'Founder'}</dt><dd>{site.founders.join(', ')}</dd>
   </dl>
   <p>{fr
     ? 'Ce site est hébergé par GitHub Pages (GitHub, Inc.). Il n’utilise ni témoins (cookies) ni outil de mesure d’audience.'

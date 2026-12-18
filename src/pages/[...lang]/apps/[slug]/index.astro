@@ -110,7 +110,7 @@ if (data.faq.length) {
         {languages.length > 0 && <><dt>{t.factLanguages}</dt><dd>{languages.map((l) => t.languageNames[l]).join(', ')}</dd></>}
         <dt>{t.factStatus}</dt><dd>{t.status[data.status]}</dd>
         {data.facts.map((f) => <><dt>{f.label[lang]}</dt><dd>{f.value[lang]}</dd></>)}
-        <dt>{t.factPublisher}</dt><dd><a href={href(lang, 'about')}>{site.brand}</a> ({site.legalName}), {site.locality}, Québec</dd>
+        <dt>{t.factPublisher}</dt><dd><a href={href(lang, 'about')}>{site.brand}</a>, {site.locality}, Québec</dd>
         {website && <><dt>{t.factWebsite}</dt><dd><a href={website} rel="noopener">{new URL(website).host}</a></dd></>}
       </dl>
     </section>

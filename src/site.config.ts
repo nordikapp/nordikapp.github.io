@@ -12,7 +12,6 @@ export const site = {
   email: 'contact@nordikapp.ca',
   privacyEmail: 'confidentialite@nordikapp.ca',
   privacyOfficer: 'Lionel Ripoll',
-  founders: ['Lionel Ripoll'],
   founded: '2019',
   locality: 'Saguenay',
   region: 'QC',
