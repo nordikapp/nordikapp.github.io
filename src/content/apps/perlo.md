@@ -103,8 +103,8 @@ features:
   - icon: download
     title: { fr: Données traçables, en: Traceable data }
     text:
-      fr: Chaque mesure est un dossier autonome. Les images ne sont jamais recompressées, chaque analyse garde ses paramètres et la version du moteur, et une bibliothèque Python lit les dossiers dans pandas.
-      en: Every measurement is a self-contained folder. Images are never recompressed, every analysis keeps its parameters and the engine version, and a Python library reads the folders into pandas.
+      fr: Chaque mesure est un dossier autonome. Les images ne sont jamais recompressées et chaque analyse garde ses paramètres.
+      en: Every measurement is a self-contained folder. Images are never recompressed, and every analysis keeps its parameters.
   - icon: offline
     title: { fr: Hors ligne et sans compte, en: Offline, no account }
     text:
@@ -130,10 +130,6 @@ faq:
     a:
       fr: Par une archive ZIP envoyée avec le partage du système ou enregistrée dans un dossier. Elle contient les images originales, un CSV d'une ligne par mesure, lisible directement dans un tableur, et le JSON complet des métadonnées.
       en: Through a ZIP archive sent with the system share sheet or saved to a folder. It holds the original images, a CSV with one row per measurement that opens directly in a spreadsheet, and the full metadata as JSON.
-  - q: { fr: Les résultats ont-ils été vérifiés ?, en: Have the results been checked? }
-    a:
-      fr: Le moteur de l'application et son implémentation de référence en Python donnent les mêmes valeurs à 10⁻⁶ près sur des images de synthèse à vérité connue. La comparaison sur des gouttes réelles avec un goniomètre de laboratoire est en cours.
-      en: The app's engine and its Python reference implementation agree to within 10⁻⁶ on synthetic images with known ground truth. Comparison on real drops against a laboratory goniometer is under way.
   - q: { fr: Perlo collecte-t-il des données ?, en: Does Perlo collect any data? }
     a:
       fr: Non. L'application fonctionne sans compte ni serveur, et les mesures restent sur l'appareil jusqu'à ce que l'utilisateur les exporte.
