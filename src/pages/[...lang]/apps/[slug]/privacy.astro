@@ -12,10 +12,40 @@ const { app } = Astro.props;
 const { data, id } = app;
 const lang = getLang(Astro.params.lang);
 const third = data.thirdParties;
+// Application sans collecte : les données restent sur l'appareil de l'utilisateur.
+const localOnly = data.dataCollected.fr.length === 0;
 const description = lang === 'fr' ? `Politique de confidentialité de ${data.name} : renseignements recueillis, finalités, hébergement, conservation et droits (Loi 25, LPRPDE).` : `${data.name} privacy policy: data collected, purposes, hosting, retention and your rights (Québec Law 25, PIPEDA).`;
 ---
 <Doc lang={lang} title={ui[lang].privacy} description={description} kicker={data.name} altPath={`apps/${id}/privacy`} updated={data.privacyUpdated}>
-  {lang === 'fr' ? (
+  {localOnly ? (lang === 'fr' ? (
+    <>
+      <p>La présente politique décrit comment {site.legalName}, faisant affaire sous le nom {site.brand}, traite les renseignements personnels dans {data.name}. Elle est rédigée conformément à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec (Loi 25) et à la LPRPDE.</p>
+      <h2>Renseignements recueillis</h2>
+      <p>{data.name} ne recueille aucun renseignement personnel. L’application fonctionne sans compte et sans connexion à nos serveurs, et n’intègre ni statistiques d’usage, ni publicité, ni outil de suivi.</p>
+      <h2>Données sur l’appareil</h2>
+      <p>Les images, les mesures et leurs métadonnées sont enregistrées uniquement sur votre appareil. L’accès à la caméra, à la photothèque ou au Bluetooth sert seulement à la mesure, et n’est demandé qu’au moment où la fonction est utilisée.</p>
+      <h2>Export et partage</h2>
+      <p>Les fichiers quittent l’appareil seulement quand vous les exportez ou les partagez vous-même, vers la destination de votre choix (partage du système, dossier, service de stockage). Ce service applique alors ses propres conditions.</p>
+      <h2>Responsable de la protection des renseignements personnels</h2>
+      <p>{site.privacyOfficer}, <a href={`mailto:${site.privacyEmail}`}>{site.privacyEmail}</a>, {site.address}.</p>
+      <h2>Modifications</h2>
+      <p>Toute modification importante sera annoncée dans l’application et datée sur cette page.</p>
+    </>
+  ) : (
+    <>
+      <p>This policy describes how {site.legalName}, doing business as {site.brand}, handles personal information in {data.name}. It follows Québec’s Act respecting the protection of personal information in the private sector (Law 25) and PIPEDA.</p>
+      <h2>Information collected</h2>
+      <p>{data.name} collects no personal information. The app works without an account or any connection to our servers, and includes no usage analytics, advertising or tracking.</p>
+      <h2>Data on your device</h2>
+      <p>Images, measurements and their metadata are stored only on your device. Camera, photo library and Bluetooth access is used for measuring only, and is requested only when that feature is used.</p>
+      <h2>Export and sharing</h2>
+      <p>Files leave the device only when you export or share them yourself, to the destination you choose (system share sheet, folder, storage service). That service then applies its own terms.</p>
+      <h2>Privacy officer</h2>
+      <p>{site.privacyOfficer}, <a href={`mailto:${site.privacyEmail}`}>{site.privacyEmail}</a>, {site.address}.</p>
+      <h2>Changes</h2>
+      <p>Any material change will be announced in the app and dated on this page.</p>
+    </>
+  )) : lang === 'fr' ? (
     <>
       <p>La présente politique décrit comment {site.legalName}, faisant affaire sous le nom {site.brand}, traite les renseignements personnels recueillis par {data.name}. Elle est rédigée conformément à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec (Loi 25) et à la LPRPDE.</p>
       <h2>Renseignements recueillis</h2>

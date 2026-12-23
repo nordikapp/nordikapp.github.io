@@ -19,7 +19,7 @@ const apps = defineCollection({
     status: z.enum(['live', 'beta', 'soon']),
     // Langues de l'interface, déclarées seulement si vérifiées.
     languages: z.array(z.enum(['fr', 'en'])).optional(),
-    platforms: z.array(z.enum(['ios', 'android', 'web'])),
+    platforms: z.array(z.enum(['ios', 'android', 'web', 'macos', 'windows'])),
     maker: z.string(),
     tagline: l10n,
     description: l10n,
