@@ -57,7 +57,7 @@ const jsonLd: object[] = [
   <div class="wrap help" style={`--c:${data.color}`}>
     <nav class="crumbs"><a href={href(lang)}>{site.brand}</a> › <a href={href(lang, `apps/${id}`)}>{data.name}</a></nav>
     <h1>{t.help}</h1>
-    <p class="prose">{t.helpIntro}</p>
+    {t.helpIntro && <p class="prose">{t.helpIntro}</p>}
     <p class="muted">{t.updated} : {fmtDate(videosUpdated, lang)}</p>
     <nav class="help-nav" aria-label={t.helpSections}>
       {groups.map((g) => <a href={`#${g.id}`}>{t.videoTopics[g.topic]} · {t.videoRoles[g.role]}</a>)}
