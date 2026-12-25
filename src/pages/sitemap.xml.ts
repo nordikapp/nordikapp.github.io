@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { absUrl, langs } from '../i18n';
 import { lastmod } from '../lastmod';
+import { videoGroups } from '../videos';
 
 // Plan du site, en FR et EN, avec la date de dernière modification de chaque page.
 // Les pages « suppression de compte » restent accessibles mais hors index (noindex) : absentes d'ici.
@@ -19,6 +20,7 @@ export const GET: APIRoute = async ({ site }) => {
       return [
         page(`apps/${id}`, [md, `${dir}/index.astro`, 'src/components']),
         page(`apps/${id}/support`, [md, `${dir}/support.astro`, 'src/layouts/Doc.astro']),
+        ...(videoGroups[id] ? [page(`apps/${id}/help`, ['src/videos.ts', `${dir}/help.astro`, `public/apps/${id}/videos`])] : []),
         page(`apps/${id}/privacy`, [md, `${dir}/privacy.astro`, 'src/layouts/Doc.astro']),
       ];
     }),

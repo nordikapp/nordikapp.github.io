@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import { site } from '../../../../site.config';
+import { ui, href, absUrl, langPaths, getLang, fmtDate } from '../../../../i18n';
+import { appId, orgRef } from '../../../../schema';
+import { videoGroups, videosUpdated } from '../../../../videos';
+
+export async function getStaticPaths() {
+  const apps = (await getCollection('apps')).filter((a) => videoGroups[a.id]);
+  return langPaths().flatMap(({ params }) => apps.map((app) => ({ params: { ...params, slug: app.id }, props: { app } })));
+}
+const { app } = Astro.props;
+const { data, id } = app;
+const lang = getLang(Astro.params.lang);
+const t = ui[lang];
+const groups = videoGroups[id];
+const topics = [...new Set(groups.map((g) => g.topic))];
+const path = `apps/${id}/help`;
+const src = (file: string, ext: string) => `/apps/${id}/videos/${file}.${ext}`;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const duration = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const description = lang === 'fr'
+  ? `Aide de ${data.name} en vidéos courtes, classées par ligue ou tournoi, pour les organisateurs et les joueurs.`
+  : `${data.name} help in short videos, sorted by league or tournament, for organizers and players.`;
+
+const jsonLd: object[] = [
+  {
+    '@type': 'CollectionPage',
+    name: `${t.help} · ${data.name}`,
+    description,
+    url: absUrl(lang, path, Astro.site),
+    about: { '@id': appId(id) },
+    publisher: orgRef,
+    hasPart: groups.flatMap((g) => g.videos).map((v) => ({
+      '@type': 'VideoObject',
+      name: v.title[lang],
+      description: v.text[lang],
+      contentUrl: abs(src(v.file, 'mp4')),
+      thumbnailUrl: abs(src(v.file, 'webp')),
+      uploadDate: videosUpdated.toISOString(),
+      duration: `PT${v.seconds}S`,
+      inLanguage: 'fr-CA',
+    })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: site.brand, item: absUrl(lang, '', Astro.site) },
+      { '@type': 'ListItem', position: 2, name: data.name, item: absUrl(lang, `apps/${id}`, Astro.site) },
+      { '@type': 'ListItem', position: 3, name: t.help, item: absUrl(lang, path, Astro.site) },
+    ],
+  },
+];
+---
+<Base lang={lang} title={`${t.help} · ${data.name}`} description={description} jsonLd={jsonLd} altPath={path}>
+  <div class="wrap help" style={`--c:${data.color}`}>
+    <nav class="crumbs"><a href={href(lang)}>{site.brand}</a> › <a href={href(lang, `apps/${id}`)}>{data.name}</a></nav>
+    <h1>{t.help}</h1>
+    <p class="prose">{t.helpIntro}</p>
+    <p class="muted">{t.updated} : {fmtDate(videosUpdated, lang)}</p>
+    <nav class="help-nav" aria-label={t.helpSections}>
+      {groups.map((g) => <a href={`#${g.id}`}>{t.videoTopics[g.topic]} · {t.videoRoles[g.role]}</a>)}
+    </nav>
+
+    {topics.map((topic) => (
+      <section class="help-topic">
+        <h2>{t.videoTopics[topic]}</h2>
+        {groups.filter((g) => g.topic === topic).map((g) => (
+          <section id={g.id} class="help-group">
+            <h3>{t.videoRoles[g.role]}</h3>
+            <ul class="videos">
+              {g.videos.map((v) => (
+                <li class:list={{ wide: v.wide }}>
+                  <video controls playsinline muted preload="none" poster={src(v.file, 'webp')} width={v.wide ? 1920 : 1080} height={v.wide ? 1080 : 1920} aria-label={v.title[lang]}>
+                    <source src={src(v.file, 'mp4')} type="video/mp4" />
+                  </video>
+                  <h4>{v.title[lang]} <span class="muted">{duration(v.seconds)}</span></h4>
+                  <p>{v.text[lang]}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </section>
+    ))}
+
+    <p>{t.helpContact} <a href={href(lang, `apps/${id}/support`)}>{t.support}</a></p>
+  </div>
+</Base>
+
+<script>
+  // Une seule vidéo à la fois.
+  const videos = document.querySelectorAll('video');
+  videos.forEach((v) => v.addEventListener('play', () => videos.forEach((o) => o !== v && o.pause())));
+</script>
