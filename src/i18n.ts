@@ -1,3 +1,5 @@
+import { site } from './site.config';
+
 export const langs = ['fr', 'en'] as const;
 export type Lang = (typeof langs)[number];
 
@@ -53,6 +55,7 @@ export const ui = {
     homeH1: 'Des applications mobiles et Web conçues au Québec',
     homeIntro: 'Nordik App Galaxy est un studio québécois établi au Saguenay, fondé en 2019 par deux développeurs d’expérience en solutions Web et mobiles. Nous concevons des applications qui simplifient l’organisation de tournois et de ligues de volleyball, la vie des chorales, le travail des formulateurs cosmétiques et le partage de livres entre familles.',
     aboutLink: 'Qui sommes-nous',
+    tradeName: `${site.brand} est un nom commercial de ${site.legalName}`,
     aboutPageTitle: 'À propos',
     aboutPageDescription: 'Nordik App Galaxy est le nom commercial de 11240846 Canada Inc., entreprise québécoise fondée en 2019 au Saguenay par deux développeurs d’expérience en solutions Web et mobiles.',
     summaryTitle: 'En bref',
@@ -109,6 +112,7 @@ export const ui = {
     homeH1: 'Mobile and web apps built in Québec',
     homeIntro: 'Nordik App Galaxy is a Québec studio based in Saguenay, founded in 2019 by two developers experienced in web and mobile solutions. We build apps that make it easier to run volleyball tournaments and leagues, manage a choir, formulate cosmetic products and share books between families.',
     aboutLink: 'About us',
+    tradeName: `${site.brand} is a trade name of ${site.legalName}`,
     aboutPageTitle: 'About',
     aboutPageDescription: 'Nordik App Galaxy is the trade name of 11240846 Canada Inc., a Québec company founded in 2019 in Saguenay by two developers experienced in web and mobile solutions.',
     summaryTitle: 'At a glance',

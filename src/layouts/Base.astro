@@ -69,7 +69,7 @@ const locale = (l: Lang) => (l === 'fr' ? 'fr_CA' : 'en_CA');
       <div class="wrap footer-grid">
         <div>
           <strong>{site.brand}</strong>
-          <p>{site.legalName}<br />{site.address}</p>
+          <p>{t.tradeName}<br />{site.address}</p>
         </div>
         <nav>
           <a href={`mailto:${site.email}`}>{site.email}</a>
